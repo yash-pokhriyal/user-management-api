@@ -9,6 +9,8 @@ package main
 import (
 	"encoding/json"
 	"net/http"
+	"strconv"
+	"strings"
 )
 
 // Temporary database (in-memory RAM)
@@ -27,9 +29,47 @@ var users = []User{
 
 }
 
+// Handle Get /users/{id}
+func getUserById(w http.ResponseWriter,r *http.Request){
+	// Extract id from url
+	idStr:= strings.TrimPrefix(r.URL.Path,"/users/")
+
+	// Convert string ID to integer
+	// Atoi = ASCII to Integer
+	id,err:=strconv.Atoi(idStr)
+	if err!=nil{
+		http.Error(w,"Invalid User ID",http.StatusBadRequest)
+		return
+	}
+	// Search user in user slice
+	for _,user :=range users{
+		// If user found
+		if user.ID == id{
+			// Tell client response in json
+			w.Header().Set("Content-Type","application/json")
+
+			// Send 200 ok
+			w.WriteHeader(http.StatusOK)
+
+			// Send user as json
+			err:=json.NewEncoder(w).Encode(user)
+			if err!=nil{
+				http.Error(w,"Internal Server Error",http.StatusInternalServerError)
+				return
+			}
+			// User mil gaya, function yahin khatam
+			return
+			
+		}
+	}
+
+	// User not found
+	http.Error(w,"User Not Found",http.StatusNotFound)
+}
+
 // Handles GET /users request
 func getUsers(w http.ResponseWriter,r *http.Request){
-	// Tell the client that the response is in JSOM
+	// Tell the client that the response is in JSON
 	w.Header().Set("Content-Type","application/json")
 
 	// Set http status code to 200 ok
@@ -43,6 +83,56 @@ func getUsers(w http.ResponseWriter,r *http.Request){
 		return
 	}
 }
+
+// Handles POST /users
+func createUser(w http.ResponseWriter, r *http.Request) {
+
+	// Create an empty User struct
+	var user User
+
+	// Decode JSON request body into User struct
+	err := json.NewDecoder(r.Body).Decode(&user)
+	if err != nil {
+		http.Error(w, "Invalid JSON", http.StatusBadRequest)
+		return
+	}
+
+	// Generate a new ID
+	user.ID = len(users) + 1
+
+	// Add new user to users slice
+	users = append(users, user)
+
+	// Tell client response is JSON
+	w.Header().Set("Content-Type", "application/json")
+
+	// Send 201 Created
+	w.WriteHeader(http.StatusCreated)
+
+	// Send newly created user back to client
+	err = json.NewEncoder(w).Encode(user)
+	if err != nil {
+		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+		return
+	}
+}
+
+// Handles all requests for /users
+func usersHandler(w http.ResponseWriter, r *http.Request) {
+
+	switch r.Method {
+
+	case http.MethodGet:
+		getUsers(w, r)
+
+	case http.MethodPost:
+		createUser(w, r)
+
+	default:
+		http.Error(w, "Method Not Allowed", http.StatusMethodNotAllowed)
+	}
+}
+
 
 // Flow of code
 
@@ -114,3 +204,55 @@ func getUsers(w http.ResponseWriter,r *http.Request){
 
 
 // main.go → routes.go → handler → response
+
+
+
+// Method	URL	Kaam
+// GET	/users	Saare users lao
+// POST	/users	Naya user banao
+// PUT	/users/1	User update karo
+// DELETE	/users/1	User delete karo
+
+
+//      /users
+//                    │
+//                    ▼
+//             usersHandler()
+//                    │
+//           switch(r.Method)
+//          ┌─────────┴──────────┐
+//          │                    │
+//        GET                  POST
+//          │                    │
+//          ▼                    ▼
+//    getUsers()          createUser()
+//          │                    │
+//          ▼                    ▼
+//      JSON List         New User JSON
+
+
+// to check create user
+
+// curl -X POST http://localhost:8000/users \
+// -H "Content-Type: application/json" \
+// -d '{"name":"Aman","age":21}'
+
+
+// Terminal 1                  Terminal 2
+
+// go run .                    curl -X POST ...
+
+// Server Running   <------    Request
+
+//         │
+//         ▼
+// createUser()
+
+//         │
+//         ▼
+// JSON Response
+
+//         │
+//         ▼
+
+// Terminal 2 me output

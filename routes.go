@@ -6,6 +6,8 @@ import "net/http"
 // Ye function application ke saare routes register karega.
 func registerRoutes() {
 
-	http.HandleFunc("/users", getUsers)
+	// http.HandleFunc("/users", getUsers)
+	http.HandleFunc("/users/",getUserById)
+	http.HandleFunc("/users",usersHandler)
 
 }

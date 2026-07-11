@@ -117,7 +117,114 @@ func createUser(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-// Handles all requests for /users
+// Handles PUT /users/{id}
+func updateUser(w http.ResponseWriter, r *http.Request) {
+
+	// Extract ID from URL
+	idStr := strings.TrimPrefix(r.URL.Path, "/users/")
+
+	// Convert string ID to integer
+	id, err := strconv.Atoi(idStr)
+	if err != nil {
+		http.Error(w, "Invalid User ID", http.StatusBadRequest)
+		return
+	}
+
+	// Create empty User struct
+	var updatedUser User
+
+	// Decode JSON request body
+	err = json.NewDecoder(r.Body).Decode(&updatedUser)
+	if err != nil {
+		http.Error(w, "Invalid JSON", http.StatusBadRequest)
+		return
+	}
+
+	// Search user by ID
+	for i, user := range users {
+
+		// User found
+		if user.ID == id {
+
+			// Keep original ID from URL
+			updatedUser.ID = id
+
+			// Replace old user with updated user
+			users[i] = updatedUser
+
+			// Tell client response is JSON
+			w.Header().Set("Content-Type", "application/json")
+
+			// Send 200 OK
+			w.WriteHeader(http.StatusOK)
+
+			// Send updated user
+			err = json.NewEncoder(w).Encode(updatedUser)
+			if err != nil {
+				http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+				return
+			}
+
+			return
+		}
+	}
+
+	// User not found
+	http.Error(w, "User Not Found", http.StatusNotFound)
+}
+// Go me slice se element delete karne ke liye koi delete() function nahi hota.
+
+// Isliye hum ye trick use karte hain.
+
+// users = append(users[:i], users[i+1:]...)
+
+// Handles DELETE /users/{id}
+func deleteUser(w http.ResponseWriter, r *http.Request) {
+
+	// Extract ID from URL
+	idStr := strings.TrimPrefix(r.URL.Path, "/users/")
+
+	// Convert string ID to integer
+	id, err := strconv.Atoi(idStr)
+	if err != nil {
+		http.Error(w, "Invalid User ID", http.StatusBadRequest)
+		return
+	}
+
+	// Search user
+	for i, user := range users {
+
+		// User found
+		if user.ID == id {
+
+			// Remove user from slice
+			users = append(users[:i], users[i+1:]...)
+
+			// Send success message
+			w.WriteHeader(http.StatusOK)
+
+			err = json.NewEncoder(w).Encode(map[string]string{
+				"message": "User deleted successfully",
+			})
+
+			if err != nil {
+				http.Error(w, "Internal Server Error", http.StatusInternalServerError)
+				return
+			}
+
+			return
+		}
+	}
+
+	// User not found
+	http.Error(w, "User Not Found", http.StatusNotFound)
+}
+
+// curl -X DELETE http://localhost:8000/users/2
+
+//usersHandler
+
+// Ye collection handle karega.
 func usersHandler(w http.ResponseWriter, r *http.Request) {
 
 	switch r.Method {
@@ -127,11 +234,34 @@ func usersHandler(w http.ResponseWriter, r *http.Request) {
 
 	case http.MethodPost:
 		createUser(w, r)
+    case http.MethodPut:
+		updateUser(w, r)
+	default:
+		http.Error(w, "Method Not Allowed", http.StatusMethodNotAllowed)
+	}
+}
+
+// single user handle karega
+func userHandler(w http.ResponseWriter, r *http.Request) {
+
+	switch r.Method {
+
+	case http.MethodGet:
+		getUserById(w, r)
+
+	case http.MethodPut:
+		updateUser(w, r)
+
+	case http.MethodDelete:
+		deleteUser(w, r)
 
 	default:
 		http.Error(w, "Method Not Allowed", http.StatusMethodNotAllowed)
 	}
 }
+
+
+
 
 
 // Flow of code
@@ -256,3 +386,59 @@ func usersHandler(w http.ResponseWriter, r *http.Request) {
 //         ▼
 
 // Terminal 2 me output
+
+
+
+// Browser
+//     │
+//     ▼
+// GET /users
+//     │
+//     ▼
+// usersHandler()
+//     │
+//     ▼
+// getUsers()
+
+// ──────────────────────────
+
+// POST /users
+//     │
+//     ▼
+// usersHandler()
+//     │
+//     ▼
+// createUser()
+
+// ──────────────────────────
+
+// GET /users/1
+//     │
+//     ▼
+// userHandler()
+//     │
+//     ▼
+// getUserByID()
+
+// ──────────────────────────
+
+// PUT /users/1
+//     │
+//     ▼
+// userHandler()
+//     │
+//     ▼
+// updateUser()
+
+// ──────────────────────────
+
+// DELETE /users/1
+//     │
+//     ▼
+// userHandler()
+//     │
+//     ▼
+// deleteUser()
+
+
+

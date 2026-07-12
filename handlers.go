@@ -11,24 +11,29 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+	"log"
 )
 
-// Temporary database (in-memory RAM)
-var users = []User{
-	{
-		ID:   1,
-		Name: "yash",
-		Age:  22,
-	},
-	{
-		ID:   2,
-		Name: "Rahul",
-		Age:  19,
-	},
-}
+// // Temporary database (in-memory RAM)
+// var users = []User{
+// 	{
+// 		ID:   1,
+// 		Name: "yash",
+// 		Age:  22,
+// 	},
+// 	{
+// 		ID:   2,
+// 		Name: "Rahul",
+// 		Age:  19,
+// 	},
+// }
+
+// In-memory users loaded from users.json
+var users=[]User{}
 
 // Handle Get /users/{id}
 func getUserById(w http.ResponseWriter, r *http.Request) {
+	// log.Printf("GET %s", r.URL.Path)
 	// Extract id from url
 	idStr := strings.TrimPrefix(r.URL.Path, "/users/")
 
@@ -59,11 +64,17 @@ func getUserById(w http.ResponseWriter, r *http.Request) {
 // Handles GET /users request
 func getUsers(w http.ResponseWriter, r *http.Request) {
 
+
+	// Log incoming request
+	// log.Println("GET /users")
+
 	writeJSON(w, http.StatusOK, users)
 }
 
 // Handles POST /users
 func createUser(w http.ResponseWriter, r *http.Request) {
+
+	// log.Println("POST /users")
 
 	// Create an empty User struct
 	var user User
@@ -84,10 +95,19 @@ func createUser(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	// Generate a new ID
-	user.ID = len(users) + 1
+	user.ID = getNextID()
 
 	// Add new user to users slice
 	users = append(users, user)
+
+	// Save updated users into file
+	err = saveUsers()
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "Failed to save users")
+		return
+	}
+    
+	log.Printf("User created (ID: %d)", user.ID)
 
 	writeJSON(w, http.StatusCreated, user)
 }
@@ -95,6 +115,7 @@ func createUser(w http.ResponseWriter, r *http.Request) {
 
 // Handles PUT /users/{id}
 func updateUser(w http.ResponseWriter, r *http.Request) {
+	// log.Printf("PUT %s", r.URL.Path)
 
 	// Extract ID from URL
 	idStr := strings.TrimPrefix(r.URL.Path, "/users/")
@@ -135,6 +156,14 @@ func updateUser(w http.ResponseWriter, r *http.Request) {
 			// Replace old user
 			users[i] = updatedUser
 
+			// Save updated data
+			err = saveUsers()
+			if err != nil {
+				writeError(w, http.StatusInternalServerError, "Failed to save users")
+				return
+			}
+            // Log successful update
+			log.Printf("User updated (ID: %d)", id)
 			// Send updated user
 			writeJSON(w, http.StatusOK, updatedUser)
 			return
@@ -153,6 +182,8 @@ func updateUser(w http.ResponseWriter, r *http.Request) {
 
 // Handles DELETE /users/{id}
 func deleteUser(w http.ResponseWriter, r *http.Request) {
+
+	// log.Printf("DELETE %s", r.URL.Path)
 
 	// Extract ID from URL
 	idStr := strings.TrimPrefix(r.URL.Path, "/users/")
@@ -174,6 +205,14 @@ func deleteUser(w http.ResponseWriter, r *http.Request) {
 			// Remove user from slice
 			users = append(users[:i], users[i+1:]...)
 
+			// Save updated users
+			err = saveUsers()
+			if err != nil {
+				writeError(w, http.StatusInternalServerError, "Failed to save users")
+				return
+			}
+            // Log successful deletion
+			log.Printf("User deleted (ID: %d)", id)
 			writeJSON(w, http.StatusOK, map[string]string{
 				"message": "User deleted successfully",
 			})

@@ -19,9 +19,8 @@
 
 package main
 
-type User struct{
-	ID int `json:"id"`
+type User struct {
+	ID   int    `json:"id"`
 	Name string `json:"name"`
-	Age int `json:"age"`
-
+	Age  int    `json:"age"`
 }

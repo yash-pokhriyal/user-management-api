@@ -7,7 +7,7 @@ import "net/http"
 func registerRoutes() {
 
 	// http.HandleFunc("/users", getUsers)
-	http.HandleFunc("/users/",userHandler)
-	http.HandleFunc("/users",usersHandler)
+	http.HandleFunc("/users/", userHandler)
+	http.HandleFunc("/users", usersHandler)
 
 }

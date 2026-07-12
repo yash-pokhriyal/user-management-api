@@ -16,72 +16,50 @@ import (
 // Temporary database (in-memory RAM)
 var users = []User{
 	{
-		ID: 1,
-		Name:"yash",
-		Age: 22,
+		ID:   1,
+		Name: "yash",
+		Age:  22,
 	},
 	{
-		ID: 2,
-		Name:"Rahul",
-		Age: 19,
-
+		ID:   2,
+		Name: "Rahul",
+		Age:  19,
 	},
-
 }
 
 // Handle Get /users/{id}
-func getUserById(w http.ResponseWriter,r *http.Request){
+func getUserById(w http.ResponseWriter, r *http.Request) {
 	// Extract id from url
-	idStr:= strings.TrimPrefix(r.URL.Path,"/users/")
+	idStr := strings.TrimPrefix(r.URL.Path, "/users/")
 
 	// Convert string ID to integer
 	// Atoi = ASCII to Integer
-	id,err:=strconv.Atoi(idStr)
-	if err!=nil{
-		http.Error(w,"Invalid User ID",http.StatusBadRequest)
+	id, err := strconv.Atoi(idStr)
+	if err != nil {
+		// http.Error(w,"Invalid User ID",http.StatusBadRequest)
+		writeError(w, http.StatusBadRequest, "Invalid User ID")
 		return
 	}
 	// Search user in user slice
-	for _,user :=range users{
+	for _, user := range users {
 		// If user found
-		if user.ID == id{
-			// Tell client response in json
-			w.Header().Set("Content-Type","application/json")
+		if user.ID == id {
 
-			// Send 200 ok
-			w.WriteHeader(http.StatusOK)
-
-			// Send user as json
-			err:=json.NewEncoder(w).Encode(user)
-			if err!=nil{
-				http.Error(w,"Internal Server Error",http.StatusInternalServerError)
-				return
-			}
-			// User mil gaya, function yahin khatam
+			writeJSON(w, http.StatusOK, user)
 			return
-			
+
 		}
 	}
 
 	// User not found
-	http.Error(w,"User Not Found",http.StatusNotFound)
+	// http.Error(w,"User Not Found",http.StatusNotFound)
+	writeError(w, http.StatusNotFound, "User Not Found")
 }
 
 // Handles GET /users request
-func getUsers(w http.ResponseWriter,r *http.Request){
-	// Tell the client that the response is in JSON
-	w.Header().Set("Content-Type","application/json")
+func getUsers(w http.ResponseWriter, r *http.Request) {
 
-	// Set http status code to 200 ok
-	w.WriteHeader(http.StatusOK)
-
-	// Convert users slice to JSON and send it to client
-	err:=json.NewEncoder(w).Encode(users)
-	if err!=nil{
-		// If JSON encoding fails, send 500 Internal Server Error
-		http.Error(w,"Internal Server Error",http.StatusInternalServerError)
-		return
-	}
+	writeJSON(w, http.StatusOK, users)
 }
 
 // Handles POST /users
@@ -93,29 +71,27 @@ func createUser(w http.ResponseWriter, r *http.Request) {
 	// Decode JSON request body into User struct
 	err := json.NewDecoder(r.Body).Decode(&user)
 	if err != nil {
-		http.Error(w, "Invalid JSON", http.StatusBadRequest)
+		// http.Error(w, "Invalid JSON", http.StatusBadRequest)
+		writeError(w, http.StatusBadRequest, "Invalid JSON")
 		return
 	}
 
+	// Validate user data
+	err = validateUser(user)
+	if err != nil {
+		// http.Error(w, err.Error(), http.StatusBadRequest)
+		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
 	// Generate a new ID
 	user.ID = len(users) + 1
 
 	// Add new user to users slice
 	users = append(users, user)
 
-	// Tell client response is JSON
-	w.Header().Set("Content-Type", "application/json")
-
-	// Send 201 Created
-	w.WriteHeader(http.StatusCreated)
-
-	// Send newly created user back to client
-	err = json.NewEncoder(w).Encode(user)
-	if err != nil {
-		http.Error(w, "Internal Server Error", http.StatusInternalServerError)
-		return
-	}
+	writeJSON(w, http.StatusCreated, user)
 }
+
 
 // Handles PUT /users/{id}
 func updateUser(w http.ResponseWriter, r *http.Request) {
@@ -126,7 +102,7 @@ func updateUser(w http.ResponseWriter, r *http.Request) {
 	// Convert string ID to integer
 	id, err := strconv.Atoi(idStr)
 	if err != nil {
-		http.Error(w, "Invalid User ID", http.StatusBadRequest)
+		writeError(w, http.StatusBadRequest, "Invalid User ID")
 		return
 	}
 
@@ -136,42 +112,39 @@ func updateUser(w http.ResponseWriter, r *http.Request) {
 	// Decode JSON request body
 	err = json.NewDecoder(r.Body).Decode(&updatedUser)
 	if err != nil {
-		http.Error(w, "Invalid JSON", http.StatusBadRequest)
+		writeError(w, http.StatusBadRequest, "Invalid JSON")
+		return
+	}
+
+	// Validate user data
+	err = validateUser(updatedUser)
+	if err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
 
 	// Search user by ID
-	for i, user := range users {
+	for i := range users {
 
 		// User found
-		if user.ID == id {
+		if users[i].ID == id {
 
-			// Keep original ID from URL
+			// Keep original ID
 			updatedUser.ID = id
 
-			// Replace old user with updated user
+			// Replace old user
 			users[i] = updatedUser
 
-			// Tell client response is JSON
-			w.Header().Set("Content-Type", "application/json")
-
-			// Send 200 OK
-			w.WriteHeader(http.StatusOK)
-
 			// Send updated user
-			err = json.NewEncoder(w).Encode(updatedUser)
-			if err != nil {
-				http.Error(w, "Internal Server Error", http.StatusInternalServerError)
-				return
-			}
-
+			writeJSON(w, http.StatusOK, updatedUser)
 			return
 		}
 	}
 
 	// User not found
-	http.Error(w, "User Not Found", http.StatusNotFound)
+	writeError(w, http.StatusNotFound, "User Not Found")
 }
+
 // Go me slice se element delete karne ke liye koi delete() function nahi hota.
 
 // Isliye hum ye trick use karte hain.
@@ -187,7 +160,8 @@ func deleteUser(w http.ResponseWriter, r *http.Request) {
 	// Convert string ID to integer
 	id, err := strconv.Atoi(idStr)
 	if err != nil {
-		http.Error(w, "Invalid User ID", http.StatusBadRequest)
+		// http.Error(w, "Invalid User ID", http.StatusBadRequest)
+		writeError(w, http.StatusBadRequest, "Invalid User ID")
 		return
 	}
 
@@ -200,24 +174,17 @@ func deleteUser(w http.ResponseWriter, r *http.Request) {
 			// Remove user from slice
 			users = append(users[:i], users[i+1:]...)
 
-			// Send success message
-			w.WriteHeader(http.StatusOK)
-
-			err = json.NewEncoder(w).Encode(map[string]string{
+			writeJSON(w, http.StatusOK, map[string]string{
 				"message": "User deleted successfully",
 			})
-
-			if err != nil {
-				http.Error(w, "Internal Server Error", http.StatusInternalServerError)
-				return
-			}
-
 			return
+
 		}
 	}
 
 	// User not found
-	http.Error(w, "User Not Found", http.StatusNotFound)
+	// http.Error(w, "User Not Found", http.StatusNotFound)
+	writeError(w, http.StatusNotFound, "User Not Found")
 }
 
 // curl -X DELETE http://localhost:8000/users/2
@@ -225,6 +192,7 @@ func deleteUser(w http.ResponseWriter, r *http.Request) {
 //usersHandler
 
 // Ye collection handle karega.
+// Handles /users
 func usersHandler(w http.ResponseWriter, r *http.Request) {
 
 	switch r.Method {
@@ -234,14 +202,14 @@ func usersHandler(w http.ResponseWriter, r *http.Request) {
 
 	case http.MethodPost:
 		createUser(w, r)
-    case http.MethodPut:
-		updateUser(w, r)
+
 	default:
-		http.Error(w, "Method Not Allowed", http.StatusMethodNotAllowed)
+		writeError(w, http.StatusMethodNotAllowed, "Method Not Allowed")
 	}
 }
 
 // single user handle karega
+// Handles /users/{id}
 func userHandler(w http.ResponseWriter, r *http.Request) {
 
 	switch r.Method {
@@ -256,13 +224,9 @@ func userHandler(w http.ResponseWriter, r *http.Request) {
 		deleteUser(w, r)
 
 	default:
-		http.Error(w, "Method Not Allowed", http.StatusMethodNotAllowed)
+		writeError(w, http.StatusMethodNotAllowed, "Method Not Allowed")
 	}
 }
-
-
-
-
 
 // Flow of code
 
@@ -314,8 +278,6 @@ func userHandler(w http.ResponseWriter, r *http.Request) {
 //                      ▼
 // Browser receives response
 
-
-
 // 📄 main.go
 
 // Server start karta hai.
@@ -332,17 +294,13 @@ func userHandler(w http.ResponseWriter, r *http.Request) {
 
 // User ka structure define karta hai.
 
-
 // main.go → routes.go → handler → response
-
-
 
 // Method	URL	Kaam
 // GET	/users	Saare users lao
 // POST	/users	Naya user banao
 // PUT	/users/1	User update karo
 // DELETE	/users/1	User delete karo
-
 
 //      /users
 //                    │
@@ -360,13 +318,11 @@ func userHandler(w http.ResponseWriter, r *http.Request) {
 //          ▼                    ▼
 //      JSON List         New User JSON
 
-
 // to check create user
 
 // curl -X POST http://localhost:8000/users \
 // -H "Content-Type: application/json" \
 // -d '{"name":"Aman","age":21}'
-
 
 // Terminal 1                  Terminal 2
 
@@ -386,8 +342,6 @@ func userHandler(w http.ResponseWriter, r *http.Request) {
 //         ▼
 
 // Terminal 2 me output
-
-
 
 // Browser
 //     │
@@ -439,6 +393,3 @@ func userHandler(w http.ResponseWriter, r *http.Request) {
 //     │
 //     ▼
 // deleteUser()
-
-
-

@@ -5,12 +5,12 @@ import (
 	"net/http"
 )
 
-func main(){
+func main() {
 	registerRoutes()
 	// industry relevant log msg with time date
 	log.Println("Server running :8000")
-	err:=http.ListenAndServe(":8000",nil)
-	if err != nil{
+	err := http.ListenAndServe(":8000", nil)
+	if err != nil {
 		log.Fatal(err)
 	}
 

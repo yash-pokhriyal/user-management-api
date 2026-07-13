@@ -33,6 +33,10 @@ import (
 // File where users will be stored
 const dataFile = "users.json"
 
+// Function variables (used for testing)
+var saveUsersFunc = saveUsers
+var loadUsersFunc = loadUsers
+
 // Load users from JSON file into memory
 func loadUsers() error {
 

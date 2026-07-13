@@ -101,7 +101,7 @@ func createUser(w http.ResponseWriter, r *http.Request) {
 	users = append(users, user)
 
 	// Save updated users into file
-	err = saveUsers()
+	err = saveUsersFunc()
 	if err != nil {
 		writeError(w, http.StatusInternalServerError, "Failed to save users")
 		return
@@ -157,7 +157,7 @@ func updateUser(w http.ResponseWriter, r *http.Request) {
 			users[i] = updatedUser
 
 			// Save updated data
-			err = saveUsers()
+			err = saveUsersFunc()
 			if err != nil {
 				writeError(w, http.StatusInternalServerError, "Failed to save users")
 				return
@@ -206,7 +206,7 @@ func deleteUser(w http.ResponseWriter, r *http.Request) {
 			users = append(users[:i], users[i+1:]...)
 
 			// Save updated users
-			err = saveUsers()
+			err = saveUsersFunc()
 			if err != nil {
 				writeError(w, http.StatusInternalServerError, "Failed to save users")
 				return

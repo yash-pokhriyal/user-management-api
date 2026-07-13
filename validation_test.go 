@@ -1,0 +1,55 @@
+package main
+
+import "testing"
+
+func TestValidateUser(t *testing.T) {
+
+	tests := []struct {
+		name    string
+		user    User
+		wantErr bool
+	}{
+		{
+			name: "valid user",
+			user: User{
+				Name: "Yash",
+				Age:  22,
+			},
+			wantErr: false,
+		},
+		{
+			name: "empty name",
+			user: User{
+				Name: "",
+				Age:  22,
+			},
+			wantErr: true,
+		},
+		{
+			name: "invalid age",
+			user: User{
+				Name: "Rahul",
+				Age:  0,
+			},
+			wantErr: true,
+		},
+	}
+
+	for _, tt := range tests {
+
+		t.Run(tt.name, func(t *testing.T) {
+
+			err := validateUser(tt.user)
+
+			// Error expected but not received
+			if tt.wantErr && err == nil {
+				t.Errorf("expected error, got nil")
+			}
+
+			// Error not expected but received
+			if !tt.wantErr && err != nil {
+				t.Errorf("unexpected error: %v", err)
+			}
+		})
+	}
+}

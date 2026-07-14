@@ -5,22 +5,22 @@ import (
 	"net/http"
 )
 
-func main() {
+// func main() {
 
-	// Load users from file when server starts
-	err := loadUsers()
-	if err != nil {
-		log.Println("No existing data found, starting with empty database")
-	}
+// 	// Load users from file when server starts
+// 	err := loadUsers()
+// 	if err != nil {
+// 		log.Println("No existing data found, starting with empty database")
+// 	}
 
-	registerRoutes()
+// 	registerRoutes()
 
-	// Apply middleware to all routes
-	handler := loggingMiddleware(http.DefaultServeMux)
+// 	// Apply middleware to all routes
+// 	handler := loggingMiddleware(http.DefaultServeMux)
 
-	log.Println("Server running on :8000")
-	log.Fatal(http.ListenAndServe(":8000", handler))
-}
+// 	log.Println("Server running on :8000")
+// 	log.Fatal(http.ListenAndServe(":8000", handler))
+// }
 
 // log.Fatal() do kaam karta hai:
 
@@ -41,3 +41,39 @@ func main() {
 // http.DefaultServeMux is Go's default HTTP request multiplexer (router). It matches incoming request paths to their registered handlers.
 
 // nil yhan vhi listener mai
+
+
+func main() {
+
+	connectDB()
+
+	registerRoutes()
+
+	log.Println("Server started at :8000")
+
+	log.Fatal(http.ListenAndServe(":8000", nil))
+}
+
+
+// go run .
+//      │
+//      ▼
+// main()
+//      │
+//      ▼
+// connectDB()
+//      │
+//      ▼
+// sql.Open()
+//      │
+//      ▼
+// db.Ping()
+//      │
+//      ▼
+// Connected ✅
+//      │
+//      ▼
+// registerRoutes()
+//      │
+//      ▼
+// ListenAndServe()

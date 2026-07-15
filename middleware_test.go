@@ -177,34 +177,3 @@ func TestLoggingMiddleware_CallsNextHandler(t *testing.T) {
 		)
 	}
 }
-// Abhi tumhara middleware:
-
-// log.Printf("%s %s - %v", r.Method, r.URL.Path, duration)
-
-// direct terminal me print karta hai.
-
-// Testing me hume terminal check nahi karna hota. Hum log output ko capture karte hain.
-
-// Go me iske liye log.SetOutput() use karte hain.
-
-
-
-// Normal application:
-// Middleware
-//     |
-//     ▼
-// log.Printf()
-//     |
-//     ▼
-// Terminal
-// Test me:
-// Middleware
-//     |
-//     ▼
-// log.Printf()
-//     |
-//     ▼
-// bytes.Buffer
-//     |
-//     ▼
-// Test checks string

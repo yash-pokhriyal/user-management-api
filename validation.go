@@ -1,20 +1,3 @@
-// Request
-//     │
-//     ▼
-// Decode JSON
-//     │
-//     ▼
-// Validate Data
-//     │
-//  ┌──┴────┐
-//  │        │
-// Valid   Invalid
-//  │        │
-//  ▼        ▼
-// Save    400 Bad Request
-
-// Validation : never trust client request blindly
-
 package main
 
 import (
@@ -39,11 +22,3 @@ func validateUser(user User) error {
 	return nil
 }
 
-// Command
-// curl -X POST http://localhost:8000/users \
-// -H "Content-Type: application/json" \
-// -d '{"name":"Yash","age":500}'
-
-// curl -X POST http://localhost:8000/users \
-// -H "Content-Type: application/json" \
-// -d '{"name":"Yash","age":500}'

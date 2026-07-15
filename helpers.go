@@ -47,16 +47,3 @@ func writeJSON(w http.ResponseWriter, statusCode int, data any) {
 	}
 }
 
-// checking code
-// curl http://localhost:8000/users/abc
-// curl http://localhost:8000/users/100
-
-// curl -X POST http://localhost:8000/users \
-// -H "Content-Type: application/json" \
-// -d '{"name":"Yash","age":"abc"}'
-
-// curl -X POST http://localhost:8000/users \
-// -H "Content-Type: application/json" \
-// -d '{"name":"","age":22}'
-
-// curl -X PATCH http://localhost:8000/users

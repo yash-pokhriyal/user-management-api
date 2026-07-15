@@ -1,7 +1,6 @@
 package main
 
-// Ek middleware jo har request print kare.
-// Matlab handler chalne se pehle kuch common kaam.
+
 import (
 	"log"
 	"net/http"
@@ -28,22 +27,3 @@ func loggingMiddleware(next http.Handler) http.Handler {
 }
 
 
-// next.ServeHTTP(w, r)
-
-// matlab
-
-// Middleware complete
-
-// ↓
-
-// Ab actual handler chalao
-
-
-// Real companies middleware kisliye use karti hain?
-// ✅ Logging
-// ✅ Authentication (JWT)
-// ✅ Authorization
-// ✅ CORS
-// ✅ Rate Limiting
-// ✅ Request Timing
-// ✅ Panic Recovery

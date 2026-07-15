@@ -1,0 +1,17 @@
+.git
+.gitignore
+
+README.md
+
+coverage.out
+*.test
+
+.env
+.env.local
+
+.vscode
+.idea
+
+Dockerfile.old
+
+users.json

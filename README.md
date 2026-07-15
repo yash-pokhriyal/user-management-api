@@ -135,7 +135,15 @@ CREATE TABLE users (
 
 # ⚙️ Environment Variables
 
-Create a `.env` file.
+Create a `.env` file by copying the example:
+
+```bash
+cp .env.example .env
+```
+
+Update the values according to your local PostgreSQL configuration.
+
+Example:
 
 ```env
 DB_HOST=localhost
